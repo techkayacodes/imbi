@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 
 import { clockTime, fullTime } from '@/lib/formatDate'
+import { plural } from '@/lib/plural'
 import { cn } from '@/lib/utils'
 
 import { FindStub } from './FindStub'
@@ -760,7 +761,7 @@ function SubagentContent({ record }: { record: TrajectoryRecord }) {
   const u = s.usage
   const tokens = totalTokens(u)
   const stats = [
-    `${s.steps} ${s.steps === 1 ? 'tool' : 'tools'}`,
+    plural(s.steps, { one: '# tool', other: '# tools' }),
     tokens ? `${formatTokens(tokens)} tok` : null,
     u.cost ? formatCost(u.cost) : null,
     ms === null ? 'running' : formatElapsed(ms),

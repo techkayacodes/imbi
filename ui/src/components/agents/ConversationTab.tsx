@@ -46,6 +46,7 @@ import {
   TraceTitle,
 } from '@/components/ui/trace'
 import { markdownText } from '@/lib/markdown-text'
+import { plural } from '@/lib/plural'
 import { cn } from '@/lib/utils'
 import type { Ticket, TicketEvent } from '@/types'
 
@@ -633,7 +634,7 @@ function CallRow({ ctx, entry }: { ctx: Ctx; entry: TimelineEntry }) {
                 <Bot />
               </MarkerIcon>
               <MarkerContent>
-                {`${agent} · ${steps} ${steps === 1 ? 'step' : 'steps'}`}
+                {`${agent} · ${plural(steps, { one: '# step', other: '# steps' })}`}
               </MarkerContent>
             </Marker>
             <Trace>
@@ -880,14 +881,14 @@ function SubagentCard({ ctx, run }: { ctx: Ctx; run: SubagentRun }) {
   const tokens = totalTokens(run.usage)
   const failed = run.errors > 0 || isError(entry)
   const stats = [
-    `${run.steps} ${run.steps === 1 ? 'tool' : 'tools'}`,
+    plural(run.steps, { one: '# tool', other: '# tools' }),
     tokens ? `${formatTokens(tokens)} tokens` : null,
     run.usage.cost ? formatCost(run.usage.cost) : null,
     run.errors ? `${run.errors} failed` : null,
   ].filter(Boolean)
   const u = run.usage
   const hint = u.requests
-    ? `${u.requests} model ${u.requests === 1 ? 'request' : 'requests'}: ${formatTokens(u.input)} in, ${formatTokens(u.output)} out, ${formatTokens(u.cacheRead)} cache read, ${formatTokens(u.cacheWrite)} cache write`
+    ? `${plural(u.requests, { one: '# model request', other: '# model requests' })}: ${formatTokens(u.input)} in, ${formatTokens(u.output)} out, ${formatTokens(u.cacheRead)} cache read, ${formatTokens(u.cacheWrite)} cache write`
     : undefined
   const promptWhole = ctx.isWhole(`${key}:prompt`)
   const resultWhole = ctx.isWhole(`${key}:result`)
@@ -1002,7 +1003,7 @@ function subagentShare(turn: Turn, ctx: Ctx): null | string {
   )
   if (!runs.length) return null
   const u = sumUsage(runs)
-  const n = runs.length === 1 ? 'a subagent' : `${runs.length} subagents`
+  const n = plural(runs.length, { one: 'a subagent', other: '# subagents' })
   return `(${formatTokens(u.input + u.output)} in ${n})`
 }
 
